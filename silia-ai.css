@@ -1,0 +1,487 @@
+/* ============================================================
+   Silia AI — overlay layer
+   Reuses the native design tokens (:root --silia-*, --ant-*).
+   All classes are namespaced "sai-" to avoid colliding with
+   the existing React app. Nothing here overrides native styles.
+   ============================================================ */
+
+:root {
+  --sai-panel-width: 420px;
+  --sai-radius: 12px;
+  --sai-ease: cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+/* ---------- Toolbar button (Silia AI + Vistas) ---------- */
+.sai-toolbar-btn {
+  height: 40px;
+  border-radius: 12px;
+  padding-inline: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .14s, border-color .14s, box-shadow .14s;
+  white-space: nowrap;
+}
+
+/* Silia AI button: lime-accented to signal the AI entry point */
+.sai-ai-btn {
+  border: 1px solid var(--silia-lime-border, #b5bd00);
+  background: linear-gradient(0deg, var(--silia-lime-soft, #e3f5712e), var(--silia-lime-soft, #e3f5712e)), var(--silia-bg-container, #fff);
+  color: var(--silia-text, #21212fe0);
+}
+.sai-ai-btn:hover {
+  background: var(--silia-lime-tenue, #e3f5714d);
+  box-shadow: 0 0 0 3px var(--silia-lime-soft, #e3f5712e);
+}
+.sai-ai-btn.is-active {
+  background: var(--silia-lime, #e3f571);
+  border-color: var(--silia-lime, #e3f571);
+}
+.sai-ai-btn .sai-spark { color: #6a6a16; flex: 0 0 auto; }
+
+/* Vistas button: neutral outlined like the native buttons */
+.sai-views-btn {
+  border: 1px solid var(--silia-border, #21212f26);
+  background: var(--silia-bg-container, #fff);
+  color: var(--silia-text, #21212fe0);
+}
+.sai-views-btn:hover { background: #21212f08; }
+.sai-views-btn__badge {
+  background: var(--silia-purple3, #ebe3ff);
+  color: var(--silia-purple7, #5b518c);
+  border-radius: 999px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* ---------- Vistas dropdown menu ---------- */
+.sai-menu {
+  position: fixed;
+  z-index: 1200;
+  min-width: 280px;
+  background: var(--silia-bg-elevated, #fbfbf8);
+  border: 1px solid var(--silia-border, #21212f26);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(33,33,47,.16), 0 2px 8px rgba(33,33,47,.08);
+  padding: 6px;
+  display: none;
+}
+.sai-menu.is-open { display: block; animation: sai-pop .14s var(--sai-ease); }
+.sai-menu__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--silia-text-description, #21212f73);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  padding: 8px 10px 4px;
+}
+.sai-menu__item {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--silia-text, #21212fe0);
+  transition: background .12s;
+}
+.sai-menu__item:hover { background: #21212f0a; }
+.sai-menu__item-icon { color: var(--silia-purple7, #5b518c); display: inline-flex; flex: 0 0 auto; }
+.sai-menu__item-body { flex: 1; min-width: 0; }
+.sai-menu__item-name { display: block; font-weight: 500; }
+.sai-menu__item-meta { display: block; font-size: 12px; color: var(--silia-text-description, #21212f73); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sai-menu__item-del {
+  all: unset; cursor: pointer; color: #21212f59; width: 28px; height: 28px;
+  border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+  transition: background .12s, color .12s; flex: 0 0 auto;
+}
+.sai-menu__item-del:hover { background: #d4183d0f; color: #d4183d; }
+.sai-menu__empty { padding: 14px 10px; font-size: 13px; color: var(--silia-text-description, #21212f73); }
+.sai-menu__sep { height: 1px; background: var(--silia-split, #21212f0f); margin: 6px 4px; }
+
+/* ---------- Active filter chip bar ---------- */
+.sai-chipbar {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0 4px;
+  background: transparent;
+}
+.sai-chipbar.is-visible { display: flex; }
+.sai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 6px 0 12px;
+  border-radius: 10px;
+  background: var(--silia-purple2, #f4f0ff);
+  border: 1px solid var(--silia-purple4, #cdbbff);
+  font-size: 14px;
+  color: var(--silia-text, #21212fe0);
+}
+.sai-chip__icon { color: var(--silia-purple7, #5b518c); display: inline-flex; }
+.sai-chip__col { font-weight: 600; }
+.sai-chip__val { color: var(--silia-text-description, #21212f73); }
+.sai-chip__x {
+  all: unset; cursor: pointer; width: 22px; height: 22px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--silia-purple7, #5b518c); transition: background .12s;
+}
+.sai-chip__x:hover { background: var(--silia-purple3, #ebe3ff); }
+.sai-chipbar__spacer { flex: 1; }
+.sai-chipbar__clear {
+  all: unset; cursor: pointer; color: #21212fa6; font-size: 14px;
+  padding: 6px 4px; border-radius: 6px; transition: color .14s;
+}
+.sai-chipbar__clear:hover { color: #21212ff2; }
+.sai-chipbar__saved-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--silia-purple7, #5b518c); font-weight: 600;
+  background: var(--silia-purple3, #ebe3ff); border-radius: 999px; height: 30px; padding: 0 12px;
+}
+
+/* ---------- Floating panel ---------- */
+.sai-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: var(--sai-panel-width);
+  background: var(--silia-bg-container, #fff);
+  border-left: 1px solid var(--silia-border, #21212f26);
+  box-shadow: -8px 0 32px rgba(33,33,47,.08);
+  display: flex;
+  flex-direction: column;
+  z-index: 1100;
+  transform: translateX(100%);
+  transition: transform .26s var(--sai-ease);
+}
+.sai-panel.is-open { transform: translateX(0); }
+
+/* shrink the app's main content so the table reflows beside the panel */
+body.sai-panel-open main { margin-right: var(--sai-panel-width); transition: margin-right .26s var(--sai-ease); }
+main { transition: margin-right .26s var(--sai-ease); }
+
+.sai-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--silia-split, #21212f0f);
+}
+.sai-panel__brand {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--silia-lime, #e3f571);
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto;
+}
+.sai-panel__title { font-size: 16px; font-weight: 600; color: var(--silia-text, #21212fe0); flex: 1; }
+.sai-icon-btn {
+  all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--silia-text-description, #21212f73); transition: background .12s, color .12s;
+}
+.sai-icon-btn:hover { background: #21212f0a; color: var(--silia-text, #21212fe0); }
+
+/* conversation area */
+.sai-conv {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sai-welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  color: var(--silia-text, #21212fe0);
+  min-height: 200px;
+}
+.sai-welcome__mark { width: 44px; height: 44px; opacity: .9; margin-bottom: 4px; }
+.sai-welcome__hi { font-size: 20px; font-weight: 600; }
+.sai-welcome__sub { font-size: 14px; color: var(--silia-text-description, #21212f73); max-width: 260px; }
+
+/* message bubbles */
+.sai-msg { display: flex; gap: 10px; max-width: 100%; }
+.sai-msg--user { justify-content: flex-end; }
+.sai-msg__bubble {
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  max-width: 86%;
+}
+.sai-msg--user .sai-msg__bubble {
+  background: var(--silia-purple3, #ebe3ff);
+  color: var(--silia-text, #21212fe0);
+  border-bottom-right-radius: 4px;
+}
+.sai-msg--ai .sai-msg__bubble {
+  background: var(--silia-fill-content, #21212f0f);
+  color: var(--silia-text, #21212fe0);
+  border-bottom-left-radius: 4px;
+}
+.sai-msg__avatar {
+  width: 26px; height: 26px; border-radius: 7px; flex: 0 0 auto;
+  background: var(--silia-lime, #e3f571);
+  display: inline-flex; align-items: center; justify-content: center; margin-top: 2px;
+}
+
+/* output card (summary / view / chart) */
+.sai-card {
+  border: 1px solid var(--silia-border, #21212f26);
+  border-radius: 12px;
+  background: var(--silia-bg-elevated, #fbfbf8);
+  overflow: hidden;
+}
+.sai-card__head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 14px; border-bottom: 1px solid var(--silia-split, #21212f0f);
+  font-size: 13px; font-weight: 600; color: var(--silia-text, #21212fe0);
+}
+.sai-card__head-icon { color: var(--silia-purple7, #5b518c); display: inline-flex; }
+.sai-card__body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+.sai-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sai-stat {
+  background: var(--silia-bg-container, #fff);
+  border: 1px solid var(--silia-split, #21212f0f);
+  border-radius: 10px; padding: 10px 12px;
+}
+.sai-stat__num { font-size: 22px; font-weight: 700; color: var(--silia-text, #21212fe0); line-height: 1.1; }
+.sai-stat__label { font-size: 12px; color: var(--silia-text-description, #21212f73); margin-top: 2px; }
+
+.sai-breakdown { display: flex; flex-direction: column; gap: 8px; }
+.sai-breakdown__row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.sai-breakdown__label { width: 120px; flex: 0 0 auto; color: var(--silia-text, #21212fe0); }
+.sai-breakdown__track { flex: 1; height: 10px; background: #21212f0d; border-radius: 999px; overflow: hidden; }
+.sai-breakdown__fill { display: block; height: 100%; background: var(--silia-lime, #e3f571); border-radius: 999px; }
+.sai-breakdown__val { width: 28px; text-align: right; font-weight: 600; color: var(--silia-text, #21212fe0); }
+
+.sai-card__actions {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 14px; border-top: 1px solid var(--silia-split, #21212f0f);
+  background: var(--silia-bg-container, #fff);
+}
+.sai-action {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 500; color: var(--silia-text, #21212fe0);
+  padding: 7px 12px; border-radius: 8px; transition: background .12s;
+}
+.sai-action:hover { background: #21212f0a; }
+.sai-action--primary {
+  background: var(--silia-lime, #e3f571); color: var(--silia-brand-black, #21212f);
+}
+.sai-action--primary:hover { filter: brightness(.96); background: var(--silia-lime, #e3f571); }
+.sai-action__icon { display: inline-flex; }
+.sai-card__actions-spacer { flex: 1; }
+
+/* inline save-as-view name input */
+.sai-saveform { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--silia-split, #21212f0f); background: var(--silia-bg-container,#fff); }
+.sai-saveform input {
+  flex: 1; height: 36px; border: 1px solid var(--silia-border, #21212f26);
+  border-radius: 8px; padding: 0 12px; font-family: inherit; font-size: 14px;
+  color: var(--silia-text, #21212fe0); outline: none;
+}
+.sai-saveform input:focus { border-color: var(--silia-purple5, #a493d9); }
+
+/* suggestion chips */
+.sai-suggestions { display: flex; flex-direction: column; gap: 8px; padding: 0 18px 12px; }
+.sai-suggestion {
+  all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; border-radius: 10px; font-size: 14px;
+  color: var(--silia-text, #21212fe0);
+  border: 1px solid var(--silia-split, #21212f0f);
+  background: var(--silia-bg-container, #fff);
+  transition: border-color .12s, background .12s;
+}
+.sai-suggestion:hover { border-color: var(--silia-purple4, #cdbbff); background: #21212f05; }
+.sai-suggestion__icon { color: var(--silia-text-description, #21212f73); display: inline-flex; flex: 0 0 auto; }
+
+/* quick-reply chips inside conversation */
+.sai-quickreplies { display: flex; flex-wrap: wrap; gap: 8px; }
+.sai-quick {
+  all: unset; cursor: pointer; font-size: 13px; font-weight: 500;
+  color: var(--silia-purple7, #5b518c); background: var(--silia-purple3, #ebe3ff);
+  border-radius: 999px; padding: 7px 14px; transition: filter .12s;
+}
+.sai-quick:hover { filter: brightness(.96); }
+
+/* composer */
+.sai-composer { border-top: 1px solid var(--silia-split, #21212f0f); padding: 12px 16px 8px; }
+.sai-composer__box {
+  display: flex; align-items: flex-end; gap: 8px;
+  border: 1px solid var(--silia-border, #21212f26); border-radius: 12px;
+  padding: 6px 6px 6px 14px; background: var(--silia-bg-container, #fff);
+  transition: border-color .12s, box-shadow .12s;
+}
+.sai-composer__box:focus-within { border-color: var(--silia-purple5, #a493d9); box-shadow: 0 0 0 3px var(--silia-purple3, #ebe3ff); }
+.sai-composer__input {
+  flex: 1; border: none; outline: none; resize: none; background: transparent;
+  font-family: inherit; font-size: 14px; line-height: 1.4; color: var(--silia-text, #21212fe0);
+  max-height: 120px; padding: 7px 0;
+}
+.sai-send {
+  all: unset; cursor: pointer; width: 36px; height: 36px; border-radius: 9px; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--silia-lime, #e3f571); color: var(--silia-brand-black, #21212f);
+  transition: filter .12s, opacity .12s;
+}
+.sai-send:hover { filter: brightness(.96); }
+.sai-send:disabled { opacity: .4; cursor: default; }
+.sai-disclaimer { text-align: center; font-size: 11px; color: var(--silia-text-description, #21212f73); padding: 8px 8px 4px; }
+
+/* typing indicator */
+.sai-typing { display: inline-flex; gap: 4px; align-items: center; padding: 4px 0; }
+.sai-typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--silia-text-description, #21212f73); animation: sai-bounce 1s infinite; }
+.sai-typing span:nth-child(2) { animation-delay: .15s; }
+.sai-typing span:nth-child(3) { animation-delay: .3s; }
+
+/* toast */
+.sai-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--silia-brand-black, #21212f); color: #fff;
+  padding: 12px 18px; border-radius: 10px; font-size: 14px; z-index: 1300;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  display: flex; align-items: center; gap: 8px;
+}
+.sai-toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* hidden row helper (real filtering) */
+.sai-row-hidden { display: none !important; }
+
+@keyframes sai-pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sai-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+/* ============================================================
+   DASHBOARD ZONE — widgets inserted below the table
+   ============================================================ */
+.sai-dash { display: none; margin-top: 18px; }
+.sai-dash.is-visible { display: block; }
+
+/* view bar: current view name + save */
+.sai-dash__bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; margin-bottom: 12px;
+  border: 1px solid var(--silia-border, #21212f26);
+  border-radius: 12px;
+  background: var(--silia-bg-elevated, #fbfbf8);
+}
+.sai-dash__bar-icon { color: var(--silia-purple7, #5b518c); display: inline-flex; flex: 0 0 auto; }
+.sai-dash__bar-name { font-weight: 600; font-size: 14px; color: var(--silia-text, #21212fe0); }
+.sai-dash__bar-meta { font-size: 12px; color: var(--silia-text-description, #21212f73); }
+.sai-dash__actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.sai-dash__action {
+  all: unset; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 500; color: var(--silia-text, #21212fe0);
+  background: var(--silia-bg-container, #fff);
+  border: 1px solid var(--silia-border, #21212f26);
+  padding: 7px 12px; border-radius: 9px;
+  transition: background .12s, border-color .12s;
+}
+.sai-dash__action:hover { background: #21212f08; border-color: #21212f33; }
+.sai-dash__save {
+  all: unset; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 500; color: var(--silia-brand-black, #21212f);
+  background: var(--silia-lime, #e3f571); padding: 8px 14px; border-radius: 9px;
+  transition: filter .12s;
+}
+.sai-dash__save:hover { filter: brightness(.96); }
+.sai-dash__saveform {
+  display: flex; gap: 8px; align-items: center;
+  padding: 10px 14px; margin-bottom: 12px;
+  border: 1px solid var(--silia-purple4, #cdbbff); border-radius: 12px;
+  background: var(--silia-bg-elevated, #fbfbf8);
+}
+.sai-dash__saveform input {
+  flex: 1; height: 38px; border: 1px solid var(--silia-border, #21212f26);
+  border-radius: 9px; padding: 0 12px; font-family: inherit; font-size: 14px;
+  color: var(--silia-text, #21212fe0); outline: none;
+}
+.sai-dash__saveform input:focus { border-color: var(--silia-purple5, #a493d9); }
+.sai-dash__hint { font-size: 13px; color: var(--silia-text-description, #21212f73); padding: 4px 2px 8px; }
+
+/* widget grid: side-by-side, wraps to rows */
+.sai-dash__grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+
+.sai-widget {
+  position: relative;
+  width: calc(50% - 7px);
+  min-width: 280px;
+  box-sizing: border-box;
+  border: 1px solid var(--silia-border, #21212f26);
+  border-radius: 12px;
+  background: var(--silia-bg-elevated, #fbfbf8);
+  overflow: hidden;
+  transition: box-shadow .14s, opacity .14s;
+}
+.sai-widget--dragging { opacity: .55; box-shadow: 0 12px 30px rgba(33,33,47,.18); }
+.sai-widget--resizing { user-select: none; }
+.sai-widget__head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 12px 11px 14px;
+  border-bottom: 1px solid var(--silia-split, #21212f0f);
+  cursor: grab;
+}
+.sai-widget__head:active { cursor: grabbing; }
+.sai-widget__icon { color: var(--silia-purple7, #5b518c); display: inline-flex; flex: 0 0 auto; }
+.sai-widget__title { flex: 1; font-size: 13px; font-weight: 600; color: var(--silia-text, #21212fe0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sai-widget__menu {
+  all: unset; cursor: pointer; width: 28px; height: 28px; border-radius: 7px; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--silia-text-description, #21212f73); transition: background .12s, color .12s;
+}
+.sai-widget__menu:hover { background: #21212f0a; color: var(--silia-text, #21212fe0); }
+.sai-widget__body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.sai-widget__resize {
+  position: absolute; top: 0; right: 0; width: 12px; height: 100%;
+  cursor: ew-resize; touch-action: none;
+}
+.sai-widget__resize::after {
+  content: ""; position: absolute; top: 50%; right: 3px;
+  width: 3px; height: 28px; transform: translateY(-50%);
+  border-radius: 3px; background: #21212f1f; opacity: 0; transition: opacity .12s;
+}
+.sai-widget:hover .sai-widget__resize::after { opacity: 1; }
+
+/* widget ⋯ menu: danger item for delete */
+.sai-wmenu { min-width: 160px; }
+.sai-menu__item--danger .sai-menu__item-name { color: #d4183d; }
+.sai-menu__item--danger .sai-menu__item-icon { color: #d4183d; }
+.sai-menu__item--danger:hover { background: #d4183d0f; }
+
+/* "Insertar en la vista" — single full-width primary on chat cards */
+.sai-insert { width: 100%; justify-content: center; }
+.sai-insert.is-done { background: var(--silia-purple3, #ebe3ff); color: var(--silia-purple7, #5b518c); cursor: default; opacity: 1; }
+
+@media (max-width: 1100px) {
+  :root { --sai-panel-width: 360px; }
+}
+@media (max-width: 900px) {
+  .sai-widget { width: 100%; }
+}
